@@ -55,9 +55,16 @@ contract ShopManager is AccessControl, Pausable, ReentrancyGuard {
         emit PaymentProcessed(merchantId, msg.sender, amount, fee, net);
     }
 
+    /**
+     * @notice Deactivate a merchant. The merchant's owner address is also cleared
+     *         from ownerToMerchantId so they can register a new shop if desired.
+     */
     function deactivateMerchant(uint256 merchantId) external {
         require(merchants[merchantId].owner == msg.sender || hasRole(MERCHANT_ADMIN, msg.sender), "Shop: unauthorized");
+        address owner = merchants[merchantId].owner;
         merchants[merchantId].active = false;
+        // Clear reverse lookup so the owner can register a new merchant if needed.
+        ownerToMerchantId[owner] = 0;
         emit MerchantDeactivated(merchantId);
     }
 
